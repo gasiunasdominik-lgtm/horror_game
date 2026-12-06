@@ -94,6 +94,7 @@ Každá opravená chyba, kterou nejde pokrýt testem, dostane bod sem. Dominik h
 | M1 | 21. 11. 2026 | totéž | **134 / 81** (1 % low) | avg 7,4 ms, p99 10,2 ms, max 75 ms (1. snímky) | Po D-048: vypnuté SSAO (plné rozlišení + prepass normál) a nepoužívané kopie opaque/depth textury. 2 běhy 134,9 a 134,1 FPS |
 | M2 (průběžně) | 27. 11. 2026 | Game přes menu (`-seed` přeskočí), seed 4242, + sousedé 2–3, kousky příběhu, bzučící zářivky | 198–218 / 82–84 (1 % low) | avg 4,6–5,1 ms, p99 7,4–7,7 ms, max 251–261 ms (1. snímky po načtení) | **Na baterii** (R-018), CPU 118 % výkonu. Na síti 21. 11.: 134 / 81 |
 | M2 (průběžně) | 6. 12. 2026 | totéž + kulisy sousedních pater (T-048) | 184 / 67 (1 % low) | avg 5,4 ms, p99 8,7 ms, max 285 ms (1. snímky) | Na síti, CPU 97 %. S kulisami do hloubky 3 buňky jen 182 / 51 (přestavba patra = špička) → hloubka 2 |
+| M2 (průběžně) | 6. 12. 2026 | totéž + tma a světlo u kamery (D-069) | ~~130–158 / 15–47~~ **neplatné** | p99 12–22 ms | Během měření běžel Roblox a další aplikace, výsledky kolísaly mezi běhy. Zopakovat v T-047 na čistém stroji |
 
 Postup měření: `Builds/Dev/VchodC.exe -seed 4242 -perf 30 -screen-width 1920 -screen-height 1080 -screen-fullscreen 1`. Výsledek v `Builds/Dev/PlaytestLogs/perf_*.txt` a v logu (`[Perf]`). Hráč obchází všechny buňky a otáčí se, světlo trvale zapnuté (nejhorší případ: všechna světla).
 
