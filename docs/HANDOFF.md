@@ -3,7 +3,7 @@
 Přepisuje `/end`. Krátké. Historie je v gitu.
 
 ## Stav
-M2 rozpracované (27. 11. 2026): G1 prošla (D-055). Hotovo T-039 (světlo jako kompromis), T-040 (sousedé 2–3), T-041 (18 kousků příběhu), T-044 (menu, pauza, nastavení). 118 EditMode testů zelených. Výkon na baterii 198–218 FPS. `main` pushnutý.
+M2 rozpracované (6. 12. 2026): hotovo T-039, T-040, T-041, T-044, T-048 (plynulé přechody). 130 EditMode testů zelených. FEEL #4 → nové úkoly T-049 až T-053. `main` pushnutý.
 
 ## Hotovo v této session
 - T-020–T-023: hasič (stavy, smysly, hledání skrýší), zvuk, skrýše skříň/stůl, okna s čerstvým vzduchem, víc spínačů.
@@ -18,9 +18,9 @@ M2 rozpracované (27. 11. 2026): G1 prošla (D-055). Hotovo T-039 (světlo jako 
 - nic
 
 ## Další krok
-1. Dominik: zahrát přes menu (build `Builds/Dev/VchodC.exe` nebo scéna Menu v Editoru), FEEL.
-2. Claude: T-042 art pass (procedurálně, bez cizích assetů), pak T-043 audio pass (potřebuje souhlas s balíčky a licencemi).
-3. Rozhodnout skrytý konec (T-045).
+1. Claude: T-052 (nejistota, kde je hasič), T-049 (úvod do situace), T-050 (příběh k zápletce), pak T-042 art pass přes Blender/CC0 (D-062), T-051.
+2. T-053 tempo: čeká na rozhodnutí Dominika (výchozí v TASKS).
+3. Dominik: R-004 termíny zkouškového.
 
 ## Otevřené otázky (s výchozími odpověďmi)
 - Q: Hasič startuje v nejhlubší buňce patra hráče. Když hráč hned rozsvítí, může ho chytit do ~10 s. Výchozí: nechat a rozhodnout podle playtestu #2.
