@@ -42,6 +42,10 @@ namespace Vchod.World
 
                 if (c.Feature != CellFeature.None && c.IsOpen(c.FeatureSide))
                     errors.Add($"{c.Feature} at {c.Pos} sits on an open side ({c.FeatureSide})");
+                if (i != LayoutPlan.StartIndex && c.Feature != CellFeature.None && plan.IsOccupied(c.Pos + c.FeatureSide.Offset()))
+                    errors.Add($"{c.Feature} at {c.Pos} backs onto a corridor ({c.FeatureSide})");
+                if (c.HasFireDoor && plan.IsOccupied(c.Pos + c.FireDoorSide.Offset()))
+                    errors.Add($"fire door at {c.Pos} backs onto a corridor");
 
                 switch (c.Feature)
                 {

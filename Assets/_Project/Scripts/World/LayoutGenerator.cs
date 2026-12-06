@@ -51,11 +51,11 @@ namespace Vchod.World
 
             var door = plan.Cells[current];
             // Other floors end in a neighbour's door: same dead end, different door.
-            door.Feature = playerFloor ? CellFeature.PlayerDoor : CellFeature.ApartmentDoor;
-            door.FeatureSide = door.InDirection; // dead end: the wall straight ahead
+            // Dead end: the wall straight ahead, if a flat fits behind it.
+            if (!AssignFeature(rng, plan, door, playerFloor ? CellFeature.PlayerDoor : CellFeature.ApartmentDoor)) return null;
 
             // The lift faces the stairs, in the first corridor cell; branches must not open its wall.
-            AssignFeature(rng, plan.Cells[plan.MainPath[1]], CellFeature.Elevator);
+            if (!AssignFeature(rng, plan, plan.Cells[plan.MainPath[1]], CellFeature.Elevator)) return null;
 
             // Side branches off the main path (never from the stairwell or the door cell).
             var branchEnds = new List<int>();
@@ -78,8 +78,7 @@ namespace Vchod.World
             var windowCell = branchEnds.Count > 0
                 ? branchEnds[rng.Next(branchEnds.Count)]
                 : PickCellWithClosedSide(rng, plan, plan.MainPath.GetRange(1, plan.MainPath.Count - 2));
-            if (windowCell < 0) return null;
-            AssignFeature(rng, plan.Cells[windowCell], CellFeature.Window);
+            if (windowCell < 0 || !AssignFeature(rng, plan, plan.Cells[windowCell], CellFeature.Window)) return null;
 
             // Apartment doors on remaining cells, topped up to the minimum.
             var free = new List<int>();
@@ -98,7 +97,8 @@ namespace Vchod.World
                 if (!doors.Contains(i)) doors.Add(i);
             }
             if (doors.Count < rules.minApartmentDoors) return null;
-            foreach (var i in doors) AssignFeature(rng, plan.Cells[i], CellFeature.ApartmentDoor);
+            doors.RemoveAll(i => !AssignFeature(rng, plan, plan.Cells[i], CellFeature.ApartmentDoor));
+            if (doors.Count < rules.minApartmentDoors) return null;
 
             // The CO source is one neighbour's flat on the player's floor; avoid the cell right next to the stairs if possible.
             if (playerFloor)
@@ -131,7 +131,7 @@ namespace Vchod.World
         }
 
         private static bool CanPlace(LayoutPlan plan, LayoutRules rules, GridPos pos) =>
-            !plan.IsOccupied(pos) && pos.ChebyshevLength <= rules.gridRadius;
+            !plan.IsOccupied(pos) && !plan.Reserved.Contains(pos) && pos.ChebyshevLength <= rules.gridRadius;
 
         /// <summary>Weighted random free direction; going straight is likelier than turning. Null if boxed in.</summary>
         private static Direction? PickDirection(Random rng, LayoutPlan plan, LayoutRules rules, int from)
@@ -161,19 +161,27 @@ namespace Vchod.World
             return null;
         }
 
-        private static void AssignFeature(Random rng, LayoutCell cell, CellFeature feature)
+        /// <summary>
+        /// Puts a door, window or lift on a closed wall with free space behind it, and reserves
+        /// that space (the flat). False when every closed wall backs onto a corridor.
+        /// </summary>
+        private static bool AssignFeature(Random rng, LayoutPlan plan, LayoutCell cell, CellFeature feature)
         {
-            cell.Feature = feature;
             // Prefer the wall ahead (most visible when walking in), else a random closed side.
-            if (!cell.IsOpen(cell.InDirection))
+            Direction side;
+            if (!cell.IsOpen(cell.InDirection) && plan.FacesSpace(cell, cell.InDirection)) side = cell.InDirection;
+            else
             {
-                cell.FeatureSide = cell.InDirection;
-                return;
+                var closed = new List<Direction>(3);
+                foreach (var d in DirectionUtil.All)
+                    if (!cell.IsOpen(d) && plan.FacesSpace(cell, d)) closed.Add(d);
+                if (closed.Count == 0) return false;
+                side = closed[rng.Next(closed.Count)];
             }
-            var closed = new List<Direction>(3);
-            foreach (var d in DirectionUtil.All)
-                if (!cell.IsOpen(d)) closed.Add(d);
-            cell.FeatureSide = closed[rng.Next(closed.Count)];
+            cell.Feature = feature;
+            cell.FeatureSide = side;
+            plan.Reserved.Add(cell.Pos + side.Offset());
+            return true;
         }
 
         /// <summary>
@@ -214,14 +222,15 @@ namespace Vchod.World
             {
                 var c = plan.Cells[i];
                 if (c.Feature == CellFeature.PlayerDoor || c.Feature == CellFeature.Elevator) continue;
-                if (FreeSides(c).Count == 0) continue;
+                if (FreeSides(c).FindIndex(d => plan.FacesSpace(c, d)) < 0) continue;
                 if (best < 0 || c.Depth > plan.Cells[best].Depth) best = i;
             }
             if (best < 0) return false;
             var cell = plan.Cells[best];
-            var sides = FreeSides(cell);
+            var sides = FreeSides(cell).FindAll(d => plan.FacesSpace(cell, d));
             cell.HasFireDoor = true;
             cell.FireDoorSide = sides[rng.Next(sides.Count)];
+            plan.Reserved.Add(cell.Pos + cell.FireDoorSide.Offset()); // the emergency stairs
             return true;
         }
 

@@ -78,6 +78,19 @@ namespace Vchod.World
         public int IndexOf(GridPos pos) => _index.TryGetValue(pos, out var i) ? i : -1;
         public bool IsOccupied(GridPos pos) => _index.ContainsKey(pos);
 
+        /// <summary>
+        /// Grid squares behind doors, windows and the lift: the flat, the street side or the
+        /// shaft. No corridor may grow into them (B-005: a door must lead somewhere).
+        /// </summary>
+        public HashSet<GridPos> Reserved { get; } = new();
+
+        /// <summary>True when the wall on side <paramref name="d"/> of the cell has space behind it.</summary>
+        public bool FacesSpace(LayoutCell cell, Direction d)
+        {
+            var behind = cell.Pos + d.Offset();
+            return !IsOccupied(behind) && !Reserved.Contains(behind);
+        }
+
         internal int Add(LayoutCell cell)
         {
             if (_index.ContainsKey(cell.Pos)) throw new InvalidOperationException($"Cell {cell.Pos} already occupied");

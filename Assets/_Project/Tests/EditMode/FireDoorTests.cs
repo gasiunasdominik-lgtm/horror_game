@@ -22,7 +22,8 @@ namespace Vchod.Tests
                     if (c.Feature != CellFeature.PlayerDoor && c.Feature != CellFeature.Elevator && c.Depth > maxDepth) maxDepth = c.Depth;
                     if (c.HasFireDoor) doorDepth = c.Depth;
                 }
-                Assert.GreaterOrEqual(doorDepth, maxDepth - 1, $"seed {seed}: fire door should be at the far end");
+                // B-005: the deepest wall may back onto another corridor, so allow one cell more.
+                Assert.GreaterOrEqual(doorDepth, maxDepth - 2, $"seed {seed}: fire door should be at the far end");
             }
         }
     }

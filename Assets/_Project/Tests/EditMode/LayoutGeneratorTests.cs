@@ -112,5 +112,23 @@ namespace Vchod.Tests
                 foreach (var c in LayoutGenerator.Generate(seed, Rules).Cells)
                     Assert.Less(c.OpenCount, 4, $"seed {seed} cell {c.Pos} has no wall left");
         }
+
+        [Test]
+        public void B005_DoorsWindowsAndLiftAlwaysHaveSpaceBehind()
+        {
+            for (var seed = 1; seed <= SweepSeeds; seed++)
+            foreach (var playerFloor in new[] { true, false })
+            {
+                var plan = LayoutGenerator.Generate(seed, Rules, playerFloor);
+                for (var i = 1; i < plan.Count; i++)
+                {
+                    var c = plan.Cells[i];
+                    if (c.Feature != CellFeature.None)
+                        Assert.IsFalse(plan.IsOccupied(c.Pos + c.FeatureSide.Offset()), $"seed {seed}: {c.Feature} at {c.Pos} opens onto a corridor");
+                    if (c.HasFireDoor)
+                        Assert.IsFalse(plan.IsOccupied(c.Pos + c.FireDoorSide.Offset()), $"seed {seed}: fire door at {c.Pos} opens onto a corridor");
+                }
+            }
+        }
     }
 }

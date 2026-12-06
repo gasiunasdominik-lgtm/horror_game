@@ -540,9 +540,13 @@ namespace Vchod.World
         /// <summary>Keeps meshes only: no scripts, colliders, sounds or lights (cheap, inert).</summary>
         private static void StripToLook(Transform root)
         {
-            foreach (var b in root.GetComponentsInChildren<MonoBehaviour>(true)) DestroyImmediate(b);
-            foreach (var c in root.GetComponentsInChildren<Component>(true))
+            // Reverse order: a script that requires another (RequireComponent) comes after it.
+            var scripts = root.GetComponentsInChildren<MonoBehaviour>(true);
+            for (var i = scripts.Length - 1; i >= 0; i--) DestroyImmediate(scripts[i]);
+            var rest = root.GetComponentsInChildren<Component>(true);
+            for (var i = rest.Length - 1; i >= 0; i--)
             {
+                var c = rest[i];
                 if (c is Transform or MeshFilter or MeshRenderer) continue;
                 DestroyImmediate(c);
             }
