@@ -96,4 +96,11 @@ namespace Vchod.Core
         public EndingId Ending;
         public CollapseCause Cause;
     }
+
+    /// <summary>Black screen for a cut (fire stairs, shortcut): fade to Alpha over Duration seconds.</summary>
+    public struct ScreenFadeRequested
+    {
+        public float Alpha;
+        public float Duration;
+    }
 }

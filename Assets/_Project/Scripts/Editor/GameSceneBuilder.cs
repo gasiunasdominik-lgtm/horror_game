@@ -252,6 +252,21 @@ namespace Vchod.EditorTools
             var subView = GetOrAdd<SubtitleView>(canvas);
             SetRef(subView, "text", sub);
 
+            // Cut to black (fire stairs, shortcut): over the game and subtitles, under the readers and menus.
+            var fadeGo = FindOrCreateChild(canvas.transform, "Fade");
+            var fadeRect = GetOrAdd<RectTransform>(fadeGo);
+            fadeRect.anchorMin = Vector2.zero;
+            fadeRect.anchorMax = Vector2.one;
+            fadeRect.offsetMin = fadeRect.offsetMax = Vector2.zero;
+            var fadeImage = GetOrAdd<Image>(fadeGo);
+            fadeImage.color = Color.black;
+            fadeImage.raycastTarget = false;
+            var fadeGroup = GetOrAdd<CanvasGroup>(fadeGo);
+            fadeGroup.alpha = 0f;
+            fadeGroup.blocksRaycasts = false;
+            fadeGroup.interactable = false;
+            SetRef(GetOrAdd<ScreenFadeView>(canvas), "group", fadeGroup);
+
             // Story piece reader: dim panel over the game, under the ending screen.
             var storyGo = FindOrCreateChild(canvas.transform, "Story");
             var storyRect = GetOrAdd<RectTransform>(storyGo);

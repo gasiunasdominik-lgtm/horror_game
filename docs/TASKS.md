@@ -56,6 +56,7 @@ Max 3 aktivní cíle týdně. Nápady se neimplementují, dokud nejsou přeřaze
 | T-045 | Skrytý konec (rozhodnutí v DECISIONS) | C | TODO | P3 | Dosažitelný po sebrání kousků |
 | T-046 | Cizí playtest se 3 lidmi, G2 | D | TODO | P1 | 3 FEEL záznamy, rozhodnutí G2 |
 | T-047 | Měření výkonu, tag `m2` | C | TODO | P2 | Tag existuje |
+| T-048 | Plynulé přechody (IDEA 6. 12.): hasič přichází a odchází po schodech, přechod patra bez zastavení, kamera do/ze skrýše, zatmívačka u požárních dveří a zkratky | C | DONE | P2 | Hasič se neobjevuje z ničeho, žádný skok kamery |
 
 ## M3 Vertikální řez (1. 2. – 28. 2. 2027)
 
@@ -84,6 +85,7 @@ Max 3 aktivní cíle týdně. Nápady se neimplementují, dokud nejsou přeřaze
 - (D, 21. 11.) Hasič nemusí vždy přijít zkontrolovat patro po rozsvícení: nejistota zvyšuje napětí a očekávání. Návrh (C): šance příchodu ~60 %; jindy jen slyšíš kroky na schodech, které se zastaví a odejdou, nebo přijde později (20–40 s). Dnes přijde vždy do 12 s, pokud je o patro vedle (D-051, `lightResponseDelay`). Malá změna, spojit s úkolem „světlo jako kompromis“.
 - (D, 21. 11., FEEL #3) Namluvený hlas. GDD má voice acting v Out of scope → změna pilíře/rozsahu, jen s výslovným ano. Levnější varianta: zkreslené hlasy z balíčků (GDD to povoluje) v audio passu T-043.
 - (D, 21. 11., FEEL #3) Intuitivnější ovládání a náplň: krátký nenásilný úvod (výzvy u prvního spínače, skříně, okna), jasnější cíl. Patří do M2 pod G2 (srozumitelnost), navázat na T-044 menu.
+- (D, 6. 12.) Uložení rozehrané hry. Kolo trvá ~10–15 min a dům se generuje ze seedu; ukládání uprostřed kola (pozice, hasič, CO, světlo) je velký a křehký systém a v hororu bere strach. Už se ukládá postup příběhu a nastavení. Levná varianta (C): „Pokračovat“ v menu = stejný seed a patro na začátku, bez stavu hasiče. Rozhodnout na G2/G3.
 
 ## Blokace
 - (zatím prázdné)
