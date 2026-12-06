@@ -8,6 +8,16 @@ namespace Vchod.Player
         [Header("Movement (m/s)")]
         public float walkSpeed = 2.0f;
         public float sprintSpeed = 3.6f;
+
+        [Header("Breath (T-053)")]
+        [Tooltip("Seconds of sprint from rested to out of breath.")]
+        public float staminaSeconds = 6f;
+        [Tooltip("Seconds from empty to full once recovering.")]
+        public float staminaRecoverSeconds = 9f;
+        [Tooltip("Pause after sprinting before breath comes back.")]
+        public float staminaRecoverDelay = 1.2f;
+        [Tooltip("Out of breath: no sprint until breath is back to this share.")]
+        [Range(0f, 1f)] public float staminaResumeAt = 0.4f;
         [Tooltip("How fast speed changes toward the target; higher = snappier.")]
         public float acceleration = 10f;
         public float gravity = -20f;

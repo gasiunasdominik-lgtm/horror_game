@@ -11,7 +11,7 @@ namespace Vchod.Systems
     public sealed class OnboardingHints : MonoBehaviour
     {
         public const string Prefix = "vchod.hint.";
-        public static readonly string[] Ids = { "light", "co", "hide", "floors" };
+        public static readonly string[] Ids = { "light", "co", "hide", "floors", "breath" };
 
         [SerializeField] private LightTimer lightTimer;
         [SerializeField] private float darkHintDelay = 6f;
@@ -31,6 +31,7 @@ namespace Vchod.Systems
             EventBus.Subscribe<CoStageChanged>(OnCo);
             EventBus.Subscribe<FirefighterStateChanged>(OnFirefighter);
             EventBus.Subscribe<FloorChanged>(OnFloor);
+            EventBus.Subscribe<PlayerOutOfBreath>(OnBreath);
         }
 
         private void OnDisable()
@@ -38,7 +39,11 @@ namespace Vchod.Systems
             EventBus.Unsubscribe<CoStageChanged>(OnCo);
             EventBus.Unsubscribe<FirefighterStateChanged>(OnFirefighter);
             EventBus.Unsubscribe<FloorChanged>(OnFloor);
+            EventBus.Unsubscribe<PlayerOutOfBreath>(OnBreath);
         }
+
+        private void OnBreath(PlayerOutOfBreath e) =>
+            Show("breath", "Došel ti dech. Chvíli jen jdi. Když se zadýcháš, plyn se ti dostane do plic rychleji.");
 
         private void OnCo(CoStageChanged e)
         {

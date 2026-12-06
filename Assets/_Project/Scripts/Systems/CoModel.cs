@@ -29,7 +29,9 @@ namespace Vchod.Systems
             if (e.AtOpenWindow) return s.windowRate;
             var proximity = Mathf.Clamp01(1f - e.DistanceToSource / s.sourceRadius);
             var fromSource = s.sourceMaxRate * proximity * proximity;
-            return (e.InStairwell ? s.stairwellRate : s.corridorRate) + fromSource;
+            var rate = (e.InStairwell ? s.stairwellRate : s.corridorRate) + fromSource;
+            // Breathing hard pulls in more of it; clearing is not faster.
+            return rate > 0f ? rate * (1f + s.exertionBoost * Mathf.Clamp01(e.Exertion)) : rate;
         }
 
         public static int StageFor(CoSettings s, float level)

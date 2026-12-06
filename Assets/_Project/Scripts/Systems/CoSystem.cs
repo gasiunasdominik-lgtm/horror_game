@@ -31,6 +31,7 @@ namespace Vchod.Systems
                 DistanceToSource = DistanceToSource,
                 InStairwell = house.IsInStairwell(position),
                 AtOpenWindow = VentWindow.FreshAirAt(position),
+                Exertion = player.Exertion,
             };
 
             var previous = Model.Stage;

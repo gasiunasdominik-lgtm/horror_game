@@ -18,6 +18,8 @@ namespace Vchod.Systems
         public float stairwellRate = -0.3f;
         [Tooltip("At an open window: clears fast.")]
         public float windowRate = -4f;
+        [Tooltip("T-053: breathing hard (sprint, out of breath) multiplies any rise by 1 + this.")]
+        public float exertionBoost = 0.6f;
         [Tooltip("Stage boundaries. The last one is collapse.")]
         public float[] thresholds = { 20f, 40f, 60f, 80f, 100f };
     }
@@ -28,6 +30,8 @@ namespace Vchod.Systems
         public float DistanceToSource;
         public bool InStairwell;
         public bool AtOpenWindow;
+        /// <summary>0 calm … 1 sprinting / out of breath.</summary>
+        public float Exertion;
     }
 
     [Serializable]

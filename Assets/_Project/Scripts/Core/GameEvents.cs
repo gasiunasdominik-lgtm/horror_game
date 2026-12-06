@@ -110,4 +110,9 @@ namespace Vchod.Core
         public string Text;
         public float Duration;
     }
+
+    /// <summary>The player sprinted until out of breath (T-053).</summary>
+    public struct PlayerOutOfBreath
+    {
+    }
 }

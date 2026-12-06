@@ -104,7 +104,11 @@ namespace Vchod.EditorTools
                 root.AddComponent<LightButton>();
             });
 
-            config.apartmentDoorPrefab = Save("ApartmentDoor", root => DoorPiece(root, door, frame, metal));
+            config.apartmentDoorPrefab = Save("ApartmentDoor", root =>
+            {
+                DoorPiece(root, door, frame, metal);
+                root.AddComponent<LockedDoor>(); // T-053: flats are locked at night
+            });
             var flat = Mat("M_FlatInterior", new Color(0.25f, 0.17f, 0.10f), emission: new Color(0.55f, 0.36f, 0.16f));
             config.neighbourDoorPrefab = Save("NeighbourDoor", root =>
             {

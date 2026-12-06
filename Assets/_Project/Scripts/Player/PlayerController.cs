@@ -37,6 +37,12 @@ namespace Vchod.Player
 
         public bool IsSprinting { get; private set; }
 
+        /// <summary>Breath for sprinting (T-053). Exhausted = no sprint until recovered.</summary>
+        public Stamina Stamina { get; private set; }
+
+        /// <summary>0 = calm, 1 = sprinting or out of breath: breathing harder (CO goes in faster).</summary>
+        public float Exertion => IsSprinting ? 1f : Stamina == null ? 0f : (1f - Stamina.Value) * 0.6f;
+
         /// <summary>The hiding spot the player is in, or null. Movement is off while hidden.</summary>
         public IInteractable HiddenIn { get; private set; }
         public bool IsHidden => HiddenIn != null;
@@ -69,6 +75,7 @@ namespace Vchod.Player
         {
             _body = GetComponent<CharacterController>();
             _pivotLocal = cameraPivot.localPosition;
+            Stamina = new Stamina(config.staminaSeconds, config.staminaRecoverSeconds, config.staminaRecoverDelay, config.staminaResumeAt);
             _input = new PlayerInputActions();
         }
 
@@ -160,11 +167,15 @@ namespace Vchod.Player
             {
                 IsSprinting = false;
                 _planarVelocity = Vector3.zero;
+                Stamina.Tick(dt, false);
                 return;
             }
 
             var move = InputEnabled ? Vector2.ClampMagnitude(_input.Move.ReadValue<Vector2>(), 1f) : Vector2.zero;
-            IsSprinting = InputEnabled && _input.Sprint.IsPressed() && move.y > 0.1f;
+            IsSprinting = InputEnabled && _input.Sprint.IsPressed() && move.y > 0.1f && Stamina.CanSprint;
+            var wasExhausted = Stamina.Exhausted;
+            Stamina.Tick(dt, IsSprinting);
+            if (Stamina.Exhausted && !wasExhausted) Core.EventBus.Publish(new Core.PlayerOutOfBreath());
             var speed = (IsSprinting ? config.sprintSpeed : config.walkSpeed) * SpeedMultiplier;
             var target = (transform.forward * move.y + transform.right * move.x) * speed;
 
