@@ -57,6 +57,11 @@ Max 3 aktivní cíle týdně. Nápady se neimplementují, dokud nejsou přeřaze
 | T-046 | Cizí playtest se 3 lidmi, G2 | D | TODO | P1 | 3 FEEL záznamy, rozhodnutí G2 |
 | T-047 | Měření výkonu, tag `m2` | C | TODO | P2 | Tag existuje |
 | T-048 | Plynulé přechody (IDEA 6. 12.): hasič přichází a odchází po schodech, přechod patra bez zastavení, kamera do/ze skrýše, zatmívačka u požárních dveří a zkratky | C | DONE | P2 | Hasič se neobjevuje z ničeho, žádný skok kamery |
+| T-049 | Úvod do situace a úkolu (FEEL #4, G2): krátké otevření kola (kdo jsem, co se děje, proč domů), první cíl vždy viditelný, nenásilné výzvy u prvního spínače, skříně, okna | C | TODO | P1 | Cizí hráč bez vysvětlení ví, co dělat a proč |
+| T-050 | Kousky příběhu přepsat k zápletce (FEEL #4): každý lístek posouvá otázku „kdo je ten v masce a co se v domě stalo“, vrstva 1 už s háčkem | C | TODO | P1 | Každý kousek odkazuje na zápletku |
+| T-051 | Sousedé viditelní (FEEL #4): pootevřené dveře s low-poly postavou, srozumitelnější hlas (zkreslené hlasy z balíčku v T-043) | C | TODO | P2 | Hráč vidí, s kým mluví |
+| T-052 | Nejistota, kde je hasič (FEEL #4): stopy přítomnosti i mimo patro (vzdálené kroky nad/pod tebou, bouchnutí dveří, dech na schodišti), občas přijde i požárními dveřmi; hráč nemá jistotu „není tu“ | C | TODO | P1 | Strach i bez hasiče na patře |
+| T-053 | Tempo, tření (FEEL #4): dům nejde proběhnout bez obtíží. Rozhodnutí v DECISIONS (výchozí: sprint vyčerpává dech a zrychluje CO, cesta domů vede přes víc pater, zamčené dveře k bytům sousedů) | C | TODO | P1 | Kolo nejde proběhnout pod 3 min |
 
 ## M3 Vertikální řez (1. 2. – 28. 2. 2027)
 
@@ -86,6 +91,7 @@ Max 3 aktivní cíle týdně. Nápady se neimplementují, dokud nejsou přeřaze
 - (D, 21. 11., FEEL #3) Namluvený hlas. GDD má voice acting v Out of scope → změna pilíře/rozsahu, jen s výslovným ano. Levnější varianta: zkreslené hlasy z balíčků (GDD to povoluje) v audio passu T-043.
 - (D, 21. 11., FEEL #3) Intuitivnější ovládání a náplň: krátký nenásilný úvod (výzvy u prvního spínače, skříně, okna), jasnější cíl. Patří do M2 pod G2 (srozumitelnost), navázat na T-044 menu.
 - (D, 6. 12.) Uložení rozehrané hry. Kolo trvá ~10–15 min a dům se generuje ze seedu; ukládání uprostřed kola (pozice, hasič, CO, světlo) je velký a křehký systém a v hororu bere strach. Už se ukládá postup příběhu a nastavení. Levná varianta (C): „Pokračovat“ v menu = stejný seed a patro na začátku, bez stavu hasiče. Rozhodnout na G2/G3.
+- (D, 6. 12.) Využít nástroje a zdroje: Blender (nainstalovaný 5.3, Claude ho umí ovládat skriptem), Unity, AI generace, ověřené zdarma zdroje (CC0: Kenney, Quaternius, Poly Haven, ambientCG), 3D animace (Mixamo potřebuje účet Adobe → Dominik). Zapracováno do T-042/T-051 (D-062).
 
 ## Blokace
 - (zatím prázdné)
