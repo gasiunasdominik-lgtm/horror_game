@@ -394,11 +394,49 @@ namespace Vchod.World
             }
             else RemoveParts(SpawnGet(config.stairsDownPrefab, origin, frame, root), builtBelow, "Below");
 
+            PaintFloorNumber(center, root, floor);
+
             var storey = Vector3.up * config.floorHeight;
             foreach (var d in DirectionUtil.All)
             {
                 if (!builtAbove) Spawn(config.wallPrefab, WallPoint(center, d) + storey, Inward(d), root);
                 if (!builtBelow) Spawn(config.wallPrefab, WallPoint(center, d) - storey, Inward(d), root);
+            }
+        }
+
+        // Painted floor number on the stairwell wall (FEEL #4: where am I).
+        // Seven-segment strokes from boxes: lit like the wall, so it is unreadable in the dark.
+        private Material _paint;
+
+        private void PaintFloorNumber(Vector3 center, Transform root, int floor)
+        {
+            var segments = FloorNumber.Segments(floor);
+            if (segments == 0) return;
+            if (_paint == null)
+            {
+                var wall = config.wallPrefab != null ? config.wallPrefab.GetComponentInChildren<MeshRenderer>() : null;
+                if (wall == null) return;
+                _paint = new Material(wall.sharedMaterial) { name = "M_FloorPaint" };
+                var red = new Color(0.42f, 0.07f, 0.05f);
+                if (_paint.HasProperty("_BaseColor")) _paint.SetColor("_BaseColor", red);
+                _paint.color = red;
+            }
+            // West wall above the foot of the up flight: faces whoever comes up the east flight
+            // or in from the corridor (the east wall has the entrance door on the ground floor).
+            var rot = Inward(Direction.West);
+            var origin = WallPoint(center, Direction.West) + ToVector(Direction.North) * 1.25f + Vector3.up * 2.0f;
+            var number = new GameObject("FloorNumber").transform;
+            number.SetParent(root, false);
+            number.SetPositionAndRotation(origin, rot);
+            foreach (var (pos, size) in FloorNumber.Boxes(segments))
+            {
+                var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                DestroyImmediate(go.GetComponent<Collider>());
+                go.name = "Stroke";
+                go.transform.SetParent(number, false);
+                go.transform.localPosition = pos;
+                go.transform.localScale = size;
+                go.GetComponent<MeshRenderer>().sharedMaterial = _paint;
             }
         }
 

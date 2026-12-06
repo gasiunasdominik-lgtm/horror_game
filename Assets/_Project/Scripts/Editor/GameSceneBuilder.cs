@@ -107,6 +107,7 @@ namespace Vchod.EditorTools
             var endings = GetOrAdd<EndingsManager>(systems);
             SetRef(endings, "player", player);
             SetRef(endings, "co", co);
+            SetRef(GetOrAdd<OnboardingHints>(systems), "lightTimer", systems.GetComponent<LightTimer>());
 
             var cam = player.CameraPivot.GetComponentInChildren<Camera>().gameObject;
             var lowPass = GetOrAdd<AudioLowPassFilter>(cam);
@@ -252,6 +253,23 @@ namespace Vchod.EditorTools
             var subView = GetOrAdd<SubtitleView>(canvas);
             SetRef(subView, "text", sub);
 
+            // Onboarding hints: top centre, smaller and warmer than speech.
+            var hintGo = FindOrCreateChild(canvas.transform, "Hint");
+            var hintRect = GetOrAdd<RectTransform>(hintGo);
+            hintRect.anchorMin = hintRect.anchorMax = new Vector2(0.5f, 1f);
+            hintRect.pivot = new Vector2(0.5f, 1f);
+            hintRect.sizeDelta = new Vector2(1300f, 90f);
+            hintRect.anchoredPosition = new Vector2(0f, -60f);
+            var hintText = GetOrAdd<TextMeshProUGUI>(hintGo);
+            hintText.text = string.Empty;
+            hintText.fontSize = 26f;
+            hintText.alignment = TextAlignmentOptions.Center;
+            hintText.color = new Color(0.88f, 0.72f, 0.42f, 1f);
+            hintText.raycastTarget = false;
+            hintText.textWrappingMode = TextWrappingModes.Normal;
+            hintText.enabled = false;
+            SetRef(GetOrAdd<HintView>(canvas), "text", hintText);
+
             // Cut to black (fire stairs, shortcut): over the game and subtitles, under the readers and menus.
             var fadeGo = FindOrCreateChild(canvas.transform, "Fade");
             var fadeRect = GetOrAdd<RectTransform>(fadeGo);
@@ -367,6 +385,7 @@ namespace Vchod.EditorTools
             SetRef(endView, "title", endTitle);
             SetRef(endView, "body", endBody);
             SetRef(endView, "hint", endHint);
+            SetRef(endView, "player", player);
 
             var pause = GetOrAdd<PauseMenu>(canvas);
             SetRef(pause, "root", pauseRoot);

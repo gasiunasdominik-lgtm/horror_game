@@ -103,4 +103,11 @@ namespace Vchod.Core
         public float Alpha;
         public float Duration;
     }
+
+    /// <summary>A one-off hint for the player (onboarding), shown apart from speech.</summary>
+    public struct HintRequested
+    {
+        public string Text;
+        public float Duration;
+    }
 }

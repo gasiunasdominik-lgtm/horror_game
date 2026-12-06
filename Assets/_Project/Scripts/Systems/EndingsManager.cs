@@ -19,6 +19,8 @@ namespace Vchod.Systems
 
         private System.Collections.IEnumerator Start()
         {
+            yield return null; // the opening card sets IntroUntil in its Awake
+            while (Time.time < HouseState.IntroUntil) yield return null;
             yield return new WaitForSeconds(introDelay);
             if (Ending == EndingId.None)
                 EventBus.Publish(new SubtitleRequested { Text = introLine, Duration = 4f });

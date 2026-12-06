@@ -6,7 +6,14 @@ namespace Vchod.Core
         /// <summary>The firefighter's floor, or -1 before he has started walking the house.</summary>
         public static int FirefighterFloor = -1;
 
+        /// <summary>Time (Time.time) when the opening card is gone and the round really starts.</summary>
+        public static float IntroUntil;
+
         [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Reset() => FirefighterFloor = -1;
+        private static void Reset()
+        {
+            FirefighterFloor = -1;
+            IntroUntil = 0f;
+        }
     }
 }
