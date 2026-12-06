@@ -54,9 +54,21 @@ namespace Vchod.Player
             ApplyCursor();
         }
 
+        // Camera blend: climbing into or out of a hiding spot moves the view instead of cutting.
+        private const float HideBlendTime = 0.35f;
+        private Vector3 _pivotLocal;
+        private Vector3 _blendFromPos;
+        private Quaternion _blendFromRot;
+        private float _blend = 1f;
+        private float _blendDuration = HideBlendTime;
+
+        /// <summary>True while the view eases into or out of a hiding spot.</summary>
+        public bool IsBlending => _blend < 1f;
+
         private void Awake()
         {
             _body = GetComponent<CharacterController>();
+            _pivotLocal = cameraPivot.localPosition;
             _input = new PlayerInputActions();
         }
 
@@ -87,6 +99,41 @@ namespace Vchod.Player
             if (InputEnabled) UpdateLook(dt);
             cameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, CameraRoll);
             UpdateMove(dt);
+        }
+
+        // After every Update: hiding spots move the body from their own Update, and the first
+        // blended frame must already show the old view.
+        private void LateUpdate() => UpdateBlend(Time.deltaTime);
+
+        private void StartBlend(float duration)
+        {
+            _blendFromPos = cameraPivot.position;
+            _blendFromRot = cameraPivot.rotation;
+            _blendDuration = duration;
+            _blend = 0f;
+        }
+
+        private void UpdateBlend(float dt)
+        {
+            if (_blend >= 1f) return;
+            _blend = Mathf.Min(1f, _blend + dt / _blendDuration);
+            cameraPivot.localPosition = _pivotLocal;
+            if (_blend >= 1f) return;
+            var e = Mathf.SmoothStep(0f, 1f, _blend);
+            cameraPivot.SetPositionAndRotation(
+                Vector3.Lerp(_blendFromPos, cameraPivot.position, e),
+                Quaternion.Slerp(_blendFromRot, cameraPivot.rotation, e));
+        }
+
+        /// <summary>
+        /// Moves the player by <paramref name="delta"/> keeping speed and fall, so a floor swap on
+        /// the stairs does not stop the walk for a frame.
+        /// </summary>
+        public void ShiftBy(Vector3 delta)
+        {
+            _body.enabled = false;
+            transform.position += delta;
+            _body.enabled = true;
         }
 
         private void UpdateLook(float dt)
@@ -131,6 +178,7 @@ namespace Vchod.Player
         public void EnterHiding(IInteractable spot, Vector3 viewPoint, float yaw, float yawLimit)
         {
             if (IsHidden) return;
+            StartBlend(HideBlendTime);
             HiddenIn = spot;
             _hideYaw = yaw;
             _hideYawLimit = yawLimit;
@@ -145,6 +193,7 @@ namespace Vchod.Player
         {
             if (!IsHidden) return;
             HiddenIn = null;
+            StartBlend(HideBlendTime);
             Teleport(position, yaw);
         }
 

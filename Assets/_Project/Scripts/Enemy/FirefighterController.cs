@@ -130,13 +130,22 @@ namespace Vchod.Enemy
             _activity = PatrolAction.None;
         }
 
-        private void LeaveFloor()
+        private void StartLeavingTransit()
         {
             _leaving = false;
             var from = house.Floor;
             var up = from + 1 < house.FloorCount;
             var down = from > 0;
-            _myFloor = up && down ? (_rng.NextDouble() < 0.5 ? from + 1 : from - 1) : up ? from + 1 : from - 1;
+            var to = up && down ? (_rng.NextDouble() < 0.5 ? from + 1 : from - 1) : up ? from + 1 : from - 1;
+            _agent.enabled = false;
+            BeginTransit(StairPath.Leave(to > from, house.FloorHeight), null, arriving: false,
+                config.settings.patrolSpeed, () => LeaveFloor(from, to));
+        }
+
+        private void LeaveFloor(int from, int to)
+        {
+            _leaving = false;
+            _myFloor = to;
             GoOffstage(-1f, hunting: false);
             ScheduleRoam();
             EventBus.Publish(new FirefighterLeftFloor { From = from, To = _myFloor });
@@ -152,7 +161,7 @@ namespace Vchod.Enemy
             {
                 var stairs = StairsEntry();
                 MoveTo(stairs, force: false);
-                if ((transform.position - stairs).sqrMagnitude < 1.5f * 1.5f) LeaveFloor();
+                if ((transform.position - stairs).sqrMagnitude < 1.5f * 1.5f) StartLeavingTransit();
                 return true;
             }
             if (_activity != PatrolAction.None)
@@ -234,6 +243,7 @@ namespace Vchod.Enemy
         private void GoOffstage(float delay, bool hunting)
         {
             _agent.enabled = false;
+            _transit.Clear();
             transform.position = Offstage;
             _offstage = true;
             _arriveAt = delay < 0f ? -1f : Time.time + delay;
@@ -244,7 +254,8 @@ namespace Vchod.Enemy
         /// <summary>Debug: skip the wait and walk onto the player's floor now.</summary>
         public void ArriveNow()
         {
-            if (!_offstage) return;
+            if (!_offstage || InTransit) return;
+            _comeFrom = _myFloor;
             _myFloor = house.Floor;
             _arriveAt = Time.time;
         }
@@ -276,6 +287,24 @@ namespace Vchod.Enemy
                 }
             }
             _arriveAt = -1f;
+            var stairs = StairsEntry();
+            if ((target - stairs).sqrMagnitude < 0.01f)
+            {
+                // Heard before seen: up or down the flights, then onto the floor.
+                var fromAbove = StairPath.FromAbove(_comeFrom, house.Floor, house.FloorCount);
+                var speed = _arrivalHunting ? config.settings.chaseSpeed * 0.8f
+                    : _pendingLight ? config.settings.investigateSpeed : config.settings.patrolSpeed;
+                BeginTransit(StairPath.Arrive(fromAbove, house.FloorHeight), target, arriving: true, speed,
+                    () => FinishArrival(target));
+                return;
+            }
+            FinishArrival(target);
+        }
+
+        private void FinishArrival(Vector3 target)
+        {
+            var sawPlayer = _transitSaw;
+            _transitSaw = false;
             _offstage = false;
             transform.position = target;
             _agent.enabled = true;
@@ -283,7 +312,8 @@ namespace Vchod.Enemy
             _leaving = false;
             ForgetKnocks();
             StartPatrolClock();
-            if (_arrivalHunting) Brain.Force(FirefighterState.Search, player.transform.position);
+            if (sawPlayer) Brain.Force(FirefighterState.Chase, player.transform.position);
+            else if (_arrivalHunting) Brain.Force(FirefighterState.Search, player.transform.position);
             else if (_pendingLight) Brain.Force(FirefighterState.Investigate, _lightPosition);
             else Brain.Force(FirefighterState.Patrol, target);
             _pendingLight = false;
@@ -327,6 +357,7 @@ namespace Vchod.Enemy
                         break;
                 }
             }
+            if (_myFloor != house.Floor) _comeFrom = _myFloor;
             _myFloor = house.Floor;
             _pendingLight = true;
             _lightPosition = e.Position;
@@ -341,6 +372,20 @@ namespace Vchod.Enemy
 
         private void OnLayoutRebuilt(LayoutRebuilt e)
         {
+            if (InTransit)
+            {
+                // The stairwell he was walking is gone: finish the walk off-screen.
+                var wasArriving = _transitArriving;
+                var done = _transitDone;
+                _transit.Clear();
+                _transitDone = null;
+                if (wasArriving)
+                {
+                    transform.position = Offstage;
+                    if (!_floorChanged) _arriveAt = Time.time; // same floor, new layout: walk in again
+                }
+                else done?.Invoke(); // he was leaving anyway
+            }
             if (_floorChanged)
             {
                 _floorChanged = false;
@@ -348,6 +393,7 @@ namespace Vchod.Enemy
                 _sawHide = null;
                 if (_following)
                 {
+                    _comeFrom = _leftFloor;
                     _myFloor = house.Floor;
                     GoOffstage(config.settings.followDelay, hunting: true);
                     return;
@@ -355,7 +401,11 @@ namespace Vchod.Enemy
                 if (_offstage)
                 {
                     // He is elsewhere in the house. If the player walked onto his floor, he is there.
-                    if (!_arrivalHunting && _myFloor == house.Floor && Time.time >= _roamFrom) _arriveAt = Time.time + 2f;
+                    if (!_arrivalHunting && _myFloor == house.Floor && Time.time >= _roamFrom)
+                    {
+                        _comeFrom = 2 * house.Floor - _leftFloor; // from the other side than the player
+                        _arriveAt = Time.time + 2f;
+                    }
                     else if (!_arrivalHunting) _arriveAt = -1f;
                     return;
                 }
@@ -417,6 +467,11 @@ namespace Vchod.Enemy
         {
             if (!_placed || Brain.HasCaughtPlayer) return;
             HouseState.FirefighterFloor = Time.time < _roamFrom ? -1 : CurrentFloor;
+            if (InTransit)
+            {
+                UpdateTransit();
+                return;
+            }
             if (_offstage)
             {
                 SeesPlayer = false;
@@ -429,6 +484,7 @@ namespace Vchod.Enemy
                 if (Time.time >= _nextRoam)
                 {
                     var s = config.settings;
+                    _comeFrom = _myFloor;
                     _myFloor = FloorRoam.Step(_myFloor, house.Floor, house.FloorCount, _rng.NextDouble(), s.roamTowardPlayer);
                     ScheduleRoam();
                     if (_myFloor == house.Floor) _arriveAt = Time.time;
@@ -618,6 +674,75 @@ namespace Vchod.Enemy
                 if (NavMesh.SamplePosition(center + offset, out var hit, SampleRadius, NavMesh.AllAreas)) return hit.position;
             }
             return RandomCellPoint();
+        }
+
+        // Stairs: no NavMesh on the flights, so he walks a fixed path with the agent off.
+        private readonly List<Vector3> _transit = new();
+        private int _transitIndex;
+        private float _transitSpeed;
+        private bool _transitArriving;
+        private bool _transitSaw;
+        private int _comeFrom;
+        private System.Action _transitDone;
+
+        /// <summary>Walking the stairs onto or off the player's floor.</summary>
+        public bool InTransit => _transit.Count > 0;
+
+        private void BeginTransit(List<Vector3> local, Vector3? end, bool arriving, float speed, System.Action done)
+        {
+            _transit.Clear();
+            foreach (var p in local) _transit.Add(house.StairwellToWorld(p));
+            if (end.HasValue) _transit.Add(end.Value);
+            if (!arriving) _transit.Insert(0, transform.position); // walk on from where he stands
+            _transitIndex = 1;
+            _transitSpeed = Mathf.Max(0.5f, speed);
+            _transitArriving = arriving;
+            _transitSaw = false;
+            _transitDone = done;
+            transform.position = _transit[0];
+            var dir = _transit[1] - _transit[0];
+            dir.y = 0f;
+            if (dir.sqrMagnitude > 0.001f) transform.rotation = Quaternion.LookRotation(dir);
+        }
+
+        private void UpdateTransit()
+        {
+            SeesPlayer = CanSeePlayer(out var distance);
+            if (SeesPlayer && !player.IsHidden) _transitSaw = true;
+            // Meeting him on the stairs: there is no way past.
+            if (!player.IsHidden && Brain.CanCatch && distance <= config.settings.catchRadius &&
+                Mathf.Abs(player.transform.position.y - transform.position.y) < 1.2f)
+            {
+                _transit.Clear();
+                Brain.Force(FirefighterState.Chase, player.transform.position);
+                if (Brain.CatchHidden()) ReportCaught();
+                return;
+            }
+
+            var step = _transitSpeed * Time.deltaTime;
+            while (step > 0f && _transitIndex < _transit.Count)
+            {
+                var target = _transit[_transitIndex];
+                var to = target - transform.position;
+                var dist = to.magnitude;
+                if (dist <= step)
+                {
+                    transform.position = target;
+                    step -= dist;
+                    _transitIndex++;
+                    continue;
+                }
+                transform.position += to / dist * step;
+                step = 0f;
+                to.y = 0f;
+                if (to.sqrMagnitude > 0.001f)
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to), TurnSpeed * Time.deltaTime);
+            }
+            if (_transitIndex < _transit.Count) return;
+            var done = _transitDone;
+            _transit.Clear();
+            _transitDone = null;
+            done?.Invoke();
         }
 
         private void FaceTowards(Vector3 point)

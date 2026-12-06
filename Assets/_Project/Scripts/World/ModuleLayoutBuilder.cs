@@ -129,15 +129,11 @@ namespace Vchod.World
             if (floor == Floor) return;
             var from = Floor;
             var shift = (from - floor) * config.floorHeight;
-            var t = player.transform;
-            var pos = t.position + Vector3.up * shift;
-            var yaw = t.eulerAngles.y;
-
             Floor = floor;
             _landingArmed = false;
             EventBus.Publish(new FloorChanged { From = from, To = floor, ViaStairs = viaStairs });
             Build(ReshuffleIndex);
-            player.Teleport(pos, yaw);
+            player.ShiftBy(Vector3.up * shift); // keeps the walk going: no stop, no turn
         }
 
         /// <summary>Next layout of the same seed. The player keeps their depth along the corridor.</summary>
@@ -293,9 +289,37 @@ namespace Vchod.World
         {
             _neighbourDone = true;
             if (IsTopFloor) return;
-            GoToFloor(Floor + 1, viaStairs: false);
-            var cell = Plan.Cells[Plan.MainPath[1]];
-            player.Teleport(StartPoint, cell.InDirection.Yaw());
+            CutTo(() =>
+            {
+                GoToFloor(Floor + 1, viaStairs: false);
+                var cell = Plan.Cells[Plan.MainPath[1]];
+                player.Teleport(StartPoint, cell.InDirection.Yaw());
+            });
+        }
+
+        // A cut instead of a jump: fade to black, a beat of climbing in the dark, fade back in.
+        private const float CutOut = 0.45f, CutHold = 0.7f, CutIn = 0.6f;
+        private bool _cutting;
+
+        public bool IsCutting => _cutting;
+
+        private void CutTo(System.Action move)
+        {
+            if (_cutting) return;
+            StartCoroutine(Cut(move));
+        }
+
+        private System.Collections.IEnumerator Cut(System.Action move)
+        {
+            _cutting = true;
+            player.SetInputLock(this, true);
+            EventBus.Publish(new ScreenFadeRequested { Alpha = 1f, Duration = CutOut });
+            yield return new WaitForSeconds(CutOut);
+            move();
+            yield return new WaitForSeconds(CutHold);
+            EventBus.Publish(new ScreenFadeRequested { Alpha = 0f, Duration = CutIn });
+            player.SetInputLock(this, false);
+            _cutting = false;
         }
 
         /// <summary>This floor's story piece on a free wall of a seeded cell (never over a switch, hiding spot or door).</summary>
@@ -328,9 +352,12 @@ namespace Vchod.World
         {
             var target = Floor + (up ? 1 : -1);
             if (target < 0 || target >= config.floorCount) return;
-            GoToFloor(target, viaStairs: false);
-            player.Teleport(FireDoorPoint, FireDoorYaw);
-            EventBus.Publish(new NoiseMade { Position = FireDoorPoint, Radius = 5f }); // the heavy door slams
+            CutTo(() =>
+            {
+                GoToFloor(target, viaStairs: false);
+                player.Teleport(FireDoorPoint, FireDoorYaw);
+                EventBus.Publish(new NoiseMade { Position = FireDoorPoint, Radius = 5f }); // the heavy door slams
+            });
         }
 
         /// <summary>
@@ -394,6 +421,12 @@ namespace Vchod.World
         }
 
         public bool IsInStairwell(Vector3 world) => CellIndexAt(world) == LayoutPlan.StartIndex;
+
+        public float FloorHeight => config.floorHeight;
+
+        /// <summary>A point in the stairwell frame (origin on the south wall's inner face, +Z north) in world space.</summary>
+        public Vector3 StairwellToWorld(Vector3 local) =>
+            WallPoint(GetCellCenter(LayoutPlan.StartIndex), Direction.South) + Inward(Direction.South) * local;
 
         private struct PlayerAnchor
         {

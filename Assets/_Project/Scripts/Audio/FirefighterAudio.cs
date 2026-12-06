@@ -108,7 +108,7 @@ namespace Vchod.Audio
             var d = pos - _last;
             d.y = 0f;
             _last = pos;
-            if (d.sqrMagnitude > 1f || !agent.enabled) return; // warp, not a step
+            if (d.sqrMagnitude > 1f || (!agent.enabled && !firefighter.InTransit)) return; // warp, not a step
             _travelled += d.magnitude;
             if (_travelled < stepLength) return;
             _travelled = 0f;
