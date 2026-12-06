@@ -40,3 +40,15 @@ Stavy: `OPEN` · `REPRO` (reprodukováno) · `NOREPRO` · `FIXED` (čeká na ov�
 - Příčina: ambient 0,05 + tonemapping ACES a kontrast potlačily tmavé tóny
 - Oprava: ambient 0,05 → 0,20 (modravý), okna slabě svítí. Bod v regresním seznamu `TESTING.md`.
 
+
+### B-003 — Nejde přejít o patro níž
+- Severity: S2
+- Stav: NOREPRO
+- Kdy/kde: Dev build 1c39b3a a d3e8a36 (6. 12. 2026), `Builds/Dev/BugReports/2026-12-06_14-28-02`, `…_14-28-38`, `…_14-52-50`. Poznámky: „Nemohu projít do nižšího patra“, „nevidím další podlaží“, „Přejít dolů pořád nejde“.
+- Seed: 498839 (layout 376F044D, přeskládání 1) a 179090 (2EE618FC, přeskládání 1). Ve všech třech hlášeních: 1. patro, světlo zhaslé, hasič na 2. patře, hráč na **západním rameni** (x −0,7 až −1,4, y ≈ 1,05), tedy na schodech, které vedou **nahoru**.
+- Kroky: 1) 1. patro, zhasnuto 2) jít ke schodišti a chtít dolů
+- Očekáváno: po schodech dolů do přízemí.
+- Skutečnost: hráč se do přízemí nedostal.
+- Ověření (main 9556acb, Editor): ze středu první buňky chodby v 1. patře na horní konec východního ramene a po něm dolů → na mezipodestě se patro přepne na přízemí (y −1,33 → +1,39). Stejně přímo z horního konce ramene. Kód přechodu funguje.
+- Příčina (hypotéza, neověřená): ve tmě nejsou ramena rozlišitelná a obě začínají u chodby vedle sebe. Levé (západní) vede nahoru, pravé (východní) dolů. Hlášení z buildů před kulisami pater (37ac2f7), kdy nebylo vidět, kam rameno vede.
+- Oprava: žádná změna kódu. Bod v regresním seznamu `TESTING.md`. Pokud se potvrdí, že jde o čitelnost: šipky „↑ 2 / ↓ P“ namalované u ramen (návrh, čeká na Dominika).
