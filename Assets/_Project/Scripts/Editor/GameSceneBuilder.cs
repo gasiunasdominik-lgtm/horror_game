@@ -181,18 +181,28 @@ namespace Vchod.EditorTools
             if (sun != null) sun.SetActive(false);
 
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.2f, 0.21f, 0.26f);
+            // IDEA 6. 12.: darker overall; the near-sight light on the camera keeps arm's reach readable.
+            RenderSettings.ambientLight = new Color(0.075f, 0.08f, 0.1f);
             RenderSettings.skybox = null;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogColor = new Color(0.015f, 0.016f, 0.02f);
-            RenderSettings.fogDensity = 0.07f;
+            RenderSettings.fogDensity = 0.1f;
 
             var cam = Camera.main;
             if (cam != null)
             {
                 cam.clearFlags = CameraClearFlags.SolidColor;
                 cam.backgroundColor = Color.black;
+                // Eyes used to the dark: a faint, cold, shadowless glow within ~3 m of the player.
+                var near = FindOrCreateChild(cam.transform, "NearSight");
+                near.transform.localPosition = new Vector3(0f, 0.1f, 0.2f);
+                var light = GetOrAdd<Light>(near);
+                light.type = LightType.Point;
+                light.range = 3.0f;
+                light.intensity = 1.3f;
+                light.color = new Color(0.62f, 0.68f, 0.8f);
+                light.shadows = LightShadows.None;
             }
         }
 

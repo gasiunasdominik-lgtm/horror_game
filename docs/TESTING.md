@@ -80,7 +80,7 @@ Playtest log (vyplňuje `/playtest`):
 
 ## 8. Regresní seznam
 Každá opravená chyba, kterou nejde pokrýt testem, dostane bod sem. Dominik ho projde před milníkem (5 minut).
-- [x] B-002 (ověřeno 21. 11. 2026): bez rozsvícení je chodba tmavá, ale čitelný tvar chodby, dveře a oranžový spínač.
+- [ ] B-002 (upraveno 6. 12. 2026, D-069): bez rozsvícení je tma, do 3 m čitelné zdi a dveře, oranžový spínač vidět i z dálky.
 - [x] M2 kontrola (Dominik, 6. 12. 2026: „testy OK“): menu → Hrát, pauza a uložené nastavení, čtení kousku příběhu, opakující se hádka, blikající zářivky a planý poplach na schodech.
 
 ## 9. Výkon (měření na Zenbooku)
