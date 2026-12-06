@@ -59,6 +59,12 @@ namespace Vchod.Enemy
         public float minArrivalDistance = 10f;
         [Tooltip("He comes down/up the stairs (seen and heard on the flights) when the player is at least this far from the stairwell entry; otherwise from the far end.")]
         public float stairsArrivalDistance = 6f;
+
+        [Header("Heard from another floor (FEEL #4)")]
+        public float distantCueMin = 14f;
+        public float distantCueMax = 32f;
+        [Tooltip("Share of calm arrivals through the fire door at the far end, so he can come from anywhere.")]
+        [Range(0f, 1f)] public float fireDoorArrivalChance = 0.3f;
         [Tooltip("If every entry is too close, he tries again after this many seconds.")]
         public float arrivalRetry = 5f;
 

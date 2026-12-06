@@ -283,6 +283,16 @@ namespace Vchod.Enemy
                 if (Vector3.Distance(entry, player.transform.position) >= config.settings.stairsArrivalDistance)
                     _entries.Add(entry);
                 _entries.Add(SpawnPoint());
+                if (_rng.NextDouble() < config.settings.fireDoorArrivalChance &&
+                    NavMesh.SamplePosition(house.FireDoorPoint, out var door, 1.5f, NavMesh.AllAreas) &&
+                    Vector3.Distance(door.position, player.transform.position) >= config.settings.minArrivalDistance)
+                {
+                    // Through the fire door at the far end: the heavy door is heard first.
+                    EventBus.Publish(new FirefighterDistant { Position = house.FireDoorPoint, Cue = DistantCue.Door });
+                    _arriveAt = -1f;
+                    FinishArrival(door.position);
+                    return;
+                }
                 if (_entries.Count == 2) target = _entries[0];
                 else if (!ArrivalPoint.Pick(_entries, player.transform.position, config.settings.minArrivalDistance, out target))
                 {
@@ -480,6 +490,7 @@ namespace Vchod.Enemy
             {
                 SeesPlayer = false;
                 _hasStimulus = false;
+                UpdateDistantCues();
                 if (_arriveAt >= 0f)
                 {
                     if (Time.time >= _arriveAt) ArriveByStairs();
@@ -678,6 +689,31 @@ namespace Vchod.Enemy
                 if (NavMesh.SamplePosition(center + offset, out var hit, SampleRadius, NavMesh.AllAreas)) return hit.position;
             }
             return RandomCellPoint();
+        }
+
+        // FEEL #4: a floor away he is still heard, muffled, from where he really is.
+        private float _nextDistant = -1f;
+
+        private void UpdateDistantCues()
+        {
+            var s = config.settings;
+            if (_nextDistant < 0f) _nextDistant = Time.time + DistantPresence.Interval(s.distantCueMin, s.distantCueMax, _rng.NextDouble());
+            if (Time.time < _nextDistant || InTransit) return;
+            _nextDistant = Time.time + DistantPresence.Interval(s.distantCueMin, s.distantCueMax, _rng.NextDouble());
+            var cue = DistantPresence.Pick(_myFloor, house.Floor, _rng.NextDouble());
+            if (cue == DistantCue.None) return;
+            var dir = _myFloor > house.Floor ? 1f : -1f;
+            Vector3 at;
+            if (cue == DistantCue.Stairs)
+                at = house.StairwellToWorld(new Vector3(0f, dir * house.FloorHeight, StairPath.FlightEnd));
+            else
+            {
+                var angle = (float)_rng.NextDouble() * Mathf.PI * 2f;
+                var radius = 3f + (float)_rng.NextDouble() * 4f;
+                at = player.transform.position + Vector3.up * (dir * house.FloorHeight + 1f)
+                     + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius;
+            }
+            EventBus.Publish(new FirefighterDistant { Position = at, Cue = cue });
         }
 
         // Stairs: no NavMesh on the flights, so he walks a fixed path with the agent off.

@@ -57,6 +57,7 @@ namespace Vchod.Audio
             EventBus.Subscribe<FirefighterStateChanged>(OnState);
             EventBus.Subscribe<FirefighterKnocked>(OnKnock);
             EventBus.Subscribe<FirefighterOnStairs>(OnStairs);
+            EventBus.Subscribe<FirefighterDistant>(OnDistant);
         }
 
         private void OnDisable()
@@ -64,6 +65,72 @@ namespace Vchod.Audio
             EventBus.Unsubscribe<FirefighterStateChanged>(OnState);
             EventBus.Unsubscribe<FirefighterKnocked>(OnKnock);
             EventBus.Unsubscribe<FirefighterOnStairs>(OnStairs);
+            EventBus.Unsubscribe<FirefighterDistant>(OnDistant);
+        }
+
+        // Heard through the ceiling/floor or up the stairwell: own source, muffled, not on him
+        // (he is offstage, far below the house).
+        private AudioSource _distant;
+        private AudioLowPassFilter _muffle;
+
+        private void EnsureDistant()
+        {
+            if (_distant != null) return;
+            var go = new GameObject("FirefighterDistant");
+            _distant = go.AddComponent<AudioSource>();
+            _distant.spatialBlend = 1f;
+            _distant.rolloffMode = AudioRolloffMode.Linear;
+            _distant.minDistance = 2f;
+            _distant.maxDistance = 16f;
+            _distant.playOnAwake = false;
+            _distant.outputAudioMixerGroup = steps.outputAudioMixerGroup;
+            _muffle = go.AddComponent<AudioLowPassFilter>();
+        }
+
+        private void OnDestroy()
+        {
+            if (_distant != null) Destroy(_distant.gameObject);
+        }
+
+        private void OnDistant(FirefighterDistant e)
+        {
+            EnsureDistant();
+            StartCoroutine(DistantRoutine(e.Position, e.Cue));
+        }
+
+        private System.Collections.IEnumerator DistantRoutine(Vector3 at, DistantCue cue)
+        {
+            var t = _distant.transform;
+            t.position = at;
+            _distant.pitch = 1f;
+            switch (cue)
+            {
+                case DistantCue.Door:
+                    if (_knock == null) _knock = ProceduralAudio.CreateKnock();
+                    _muffle.cutoffFrequency = 900f;
+                    _distant.pitch = 0.55f; // one heavy thud, not a knock
+                    _distant.PlayOneShot(_knock, 1f);
+                    yield break;
+                case DistantCue.Stairs:
+                    _muffle.cutoffFrequency = 2200f; // the open shaft carries more
+                    for (var i = 0; i < 5; i++)
+                    {
+                        _distant.PlayOneShot(_steps[i % _steps.Length], 0.75f);
+                        yield return new WaitForSeconds(0.55f);
+                    }
+                    yield break;
+                default:
+                    _muffle.cutoffFrequency = 700f; // through concrete
+                    var across = Quaternion.Euler(0f, Random.value * 360f, 0f) * Vector3.forward;
+                    for (var i = 0; i < 8; i++)
+                    {
+                        t.position = at + across * (i * 0.6f);
+                        _distant.PlayOneShot(_steps[i % _steps.Length], 0.9f);
+                        if (Random.value < gearChance) _distant.PlayOneShot(_gear[i % _gear.Length], gearVolume);
+                        yield return new WaitForSeconds(0.62f);
+                    }
+                    yield break;
+            }
         }
 
         // False alarm: heavy steps on the stairs come closer for a few steps, stop, then fade away.

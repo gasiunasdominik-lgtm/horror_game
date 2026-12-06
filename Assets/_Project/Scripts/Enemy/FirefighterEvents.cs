@@ -35,4 +35,11 @@ namespace Vchod.Enemy
         public int To;
     }
 
+
+    /// <summary>He is a floor away and you hear him through the house (muffled).</summary>
+    public struct FirefighterDistant
+    {
+        public UnityEngine.Vector3 Position;
+        public DistantCue Cue;
+    }
 }
