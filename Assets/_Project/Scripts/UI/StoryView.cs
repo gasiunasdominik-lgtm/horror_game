@@ -33,6 +33,7 @@ namespace Vchod.UI
         {
             var entry = StoryCatalog.ById(e.Id);
             if (entry == null) return;
+            _thought = entry.Thought;
             title.text = entry.Title;
             body.text = entry.Text;
             counter.text = $"Kousky příběhu {StoryProgress.Collected.Count}/{StoryCatalog.All.Count}{(e.New ? "   · nový" : "")}";
@@ -59,7 +60,12 @@ namespace Vchod.UI
             Time.timeScale = _timeScale <= 0f ? 1f : _timeScale;
             if (player != null) player.SetInputLock(this, false);
             Hide();
+            if (!string.IsNullOrEmpty(_thought))
+                EventBus.Publish(new SubtitleRequested { Text = _thought, Duration = 3.5f });
+            _thought = null;
         }
+
+        private string _thought;
 
         private void Hide()
         {

@@ -60,5 +60,23 @@ namespace Vchod.Tests
             foreach (var e in StoryCatalog.All) all.Add(e.Id);
             Assert.AreEqual(3, StorySelection.Pick(1, all, 3).Count, "re-reading is fine once everything is found");
         }
+
+        [Test]
+        public void EveryPieceEndsWithAThoughtAboutTonight()
+        {
+            foreach (var e in StoryCatalog.All)
+            {
+                Assert.IsFalse(string.IsNullOrWhiteSpace(e.Thought), $"piece {e.Id}");
+                Assert.Less(e.Thought.Length, 70, $"piece {e.Id}: a thought is one short line");
+            }
+        }
+
+        [Test]
+        public void ThePlayerStaysGenderNeutral()
+        {
+            // Czech past tense marks gender (myslel/myslela): the player's own lines avoid it.
+            foreach (var e in StoryCatalog.All)
+                StringAssert.DoesNotMatch(@"\b(jsem|jsi)\s+\w+(l|la)\b", e.Thought, $"piece {e.Id}");
+        }
     }
 }

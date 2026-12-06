@@ -58,7 +58,7 @@ Max 3 aktivní cíle týdně. Nápady se neimplementují, dokud nejsou přeřaze
 | T-047 | Měření výkonu, tag `m2` | C | TODO | P2 | Tag existuje |
 | T-048 | Plynulé přechody (IDEA 6. 12.): hasič přichází a odchází po schodech, přechod patra bez zastavení, kamera do/ze skrýše, zatmívačka u požárních dveří a zkratky | C | DONE | P2 | Hasič se neobjevuje z ničeho, žádný skok kamery |
 | T-049 | Úvod do situace a úkolu (FEEL #4, G2): krátké otevření kola (kdo jsem, co se děje, proč domů), první cíl vždy viditelný, nenásilné výzvy u prvního spínače, skříně, okna | C | DONE | P1 | Cizí hráč bez vysvětlení ví, co dělat a proč (ověří G2) |
-| T-050 | Kousky příběhu přepsat k zápletce (FEEL #4): každý lístek posouvá otázku „kdo je ten v masce a co se v domě stalo“, vrstva 1 už s háčkem | C | TODO | P1 | Každý kousek odkazuje na zápletku |
+| T-050 | Kousky příběhu přepsat k zápletce (FEEL #4): každý lístek posouvá otázku „kdo je ten v masce a co se v domě stalo“, vrstva 1 už s háčkem | C | DONE | P1 | Každý kousek odkazuje na zápletku |
 | T-051 | Sousedé viditelní (FEEL #4): pootevřené dveře s low-poly postavou, srozumitelnější hlas (zkreslené hlasy z balíčku v T-043) | C | TODO | P2 | Hráč vidí, s kým mluví |
 | T-052 | Nejistota, kde je hasič (FEEL #4): stopy přítomnosti i mimo patro (vzdálené kroky nad/pod tebou, bouchnutí dveří, dech na schodišti), občas přijde i požárními dveřmi; hráč nemá jistotu „není tu“ | C | DONE | P1 | Strach i bez hasiče na patře |
 | T-053 | Tempo, tření (FEEL #4): dům nejde proběhnout bez obtíží. Rozhodnutí v DECISIONS (výchozí: sprint vyčerpává dech a zrychluje CO, cesta domů vede přes víc pater, zamčené dveře k bytům sousedů) | C | TODO | P1 | Kolo nejde proběhnout pod 3 min |
