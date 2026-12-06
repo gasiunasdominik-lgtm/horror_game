@@ -3,7 +3,7 @@
 Přepisuje `/end`. Krátké. Historie je v gitu.
 
 ## Stav
-M2 rozpracované (6. 12. 2026): hotovo T-039–T-041, T-044, T-048 (plynulé přechody, kulisy pater), T-049 (úvod, čísla pater, nápovědy), T-050 (příběh k zápletce + myšlenky), T-052 (hasič slyšet o patro vedle, požární dveře), tma + světlo u kamery (D-069). 145 EditMode testů zelených. `main` pushnutý.
+M2 rozpracované (6. 12. 2026): hotovo T-039–T-041, T-044, T-048–T-050, T-052, T-053, tma + světlo u kamery (D-069), B-003 ověřena, B-005 opravena. Otevřená B-004 (schodiště nevypadá skutečně, řeší T-042). 149 EditMode testů zelených. `main` pushnutý, build `Builds/Dev/VchodC.exe` aktuální.
 
 ## Hotovo v této session
 - T-020–T-023: hasič (stavy, smysly, hledání skrýší), zvuk, skrýše skříň/stůl, okna s čerstvým vzduchem, víc spínačů.
@@ -18,8 +18,8 @@ M2 rozpracované (6. 12. 2026): hotovo T-039–T-041, T-044, T-048 (plynulé př
 - nic
 
 ## Další krok
-1. Claude: T-053 tempo (D-064: sprint vyčerpá dech a zrychlí CO, cesta přes víc pater, zamčené dveře), T-054 angličtina (D-067), T-051 viditelní sousedé, T-042 art pass (Blender/CC0), T-043 audio, T-045 skrytý konec, T-047 měření na čistém stroji + tag m2.
-2. Dominik: zahrát `Builds/Dev/VchodC.exe`, FEEL; R-004 termíny zkouškového; potvrdit jazyk/dějiště (D-067).
+1. Claude: T-054 angličtina (D-067), T-051 viditelní sousedé, T-042 art pass + B-004 schodiště (Blender/CC0), T-043 audio (+ zadýchání hráče), T-045 skrytý konec, T-047 měření na čistém stroji + tag m2.
+2. Dominik: zahrát build, FEEL; R-004 termíny zkouškového.
 
 ## Otevřené otázky (s výchozími odpověďmi)
 - Q: Hasič startuje v nejhlubší buňce patra hráče. Když hráč hned rozsvítí, může ho chytit do ~10 s. Výchozí: nechat a rozhodnout podle playtestu #2.
