@@ -50,13 +50,15 @@ namespace Vchod.Enemy
         public float searchRadius = 8f;
 
         [Tooltip("If he was after the player when they changed floors, he comes up/down the stairs after this many seconds.")]
-        public float followDelay = 6f;
+        public float followDelay = 2.5f;
 
         [Header("Arrival")]
         [Tooltip("Seconds of calm at the start of a round before he enters the floor.")]
         public float introGrace = 90f;
         [Tooltip("He never walks onto the floor closer to the player than this.")]
         public float minArrivalDistance = 10f;
+        [Tooltip("He comes down/up the stairs (seen and heard on the flights) when the player is at least this far from the stairwell entry; otherwise from the far end.")]
+        public float stairsArrivalDistance = 6f;
         [Tooltip("If every entry is too close, he tries again after this many seconds.")]
         public float arrivalRetry = 5f;
 

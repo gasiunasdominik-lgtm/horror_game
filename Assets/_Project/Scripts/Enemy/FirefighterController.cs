@@ -276,11 +276,15 @@ namespace Vchod.Enemy
             }
             else
             {
-                // Calm arrival: from the stairs or the far end, whichever is farther from the player.
+                // Calm arrival: down/up the stairs, where he can be seen coming, unless the player
+                // stands by the stairwell; then from the far end of the corridor.
                 _entries.Clear();
-                _entries.Add(StairsEntry());
+                var entry = StairsEntry();
+                if (Vector3.Distance(entry, player.transform.position) >= config.settings.stairsArrivalDistance)
+                    _entries.Add(entry);
                 _entries.Add(SpawnPoint());
-                if (!ArrivalPoint.Pick(_entries, player.transform.position, config.settings.minArrivalDistance, out target))
+                if (_entries.Count == 2) target = _entries[0];
+                else if (!ArrivalPoint.Pick(_entries, player.transform.position, config.settings.minArrivalDistance, out target))
                 {
                     _arriveAt = Time.time + config.settings.arrivalRetry;
                     return;

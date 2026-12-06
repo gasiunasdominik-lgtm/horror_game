@@ -149,6 +149,8 @@ namespace Vchod.World
             ReshuffleIndex = reshuffleIndex;
             var layoutSeed = SeedService.DeriveSeed(SeedService.Seed, $"{LayoutStream}/f{Floor}", reshuffleIndex);
             Plan = LayoutGenerator.Generate(layoutSeed, config.rules, IsPlayerFloor);
+            _ghostAbove = IsTopFloor ? null : PlanFor(Floor + 1, reshuffleIndex);
+            _ghostBelow = Floor > 0 ? PlanFor(Floor - 1, reshuffleIndex) : null;
             _neighbourCell = Floor == _neighbourFloor ? NeighbourPlacement.DoorCell(Plan, SeedService.Seed, Floor, reshuffleIndex) : -1;
             _neighbourTrap = Floor == config.playerFloor;
             _radioCell = Floor == _radioFloor
@@ -169,6 +171,13 @@ namespace Vchod.World
                 _floorRoot.gameObject.SetActive(false);
                 Destroy(_floorRoot.gameObject);
             }
+            if (_ghostRoot != null)
+            {
+                _ghostRoot.SetParent(null);
+                _ghostRoot.gameObject.SetActive(false);
+                Destroy(_ghostRoot.gameObject);
+                _ghostRoot = null;
+            }
             _floorRoot = new GameObject($"Floor{Floor}_{reshuffleIndex}").transform;
             _floorRoot.SetParent(transform, false);
 
@@ -179,6 +188,7 @@ namespace Vchod.World
             foreach (var lamp in _floorRoot.GetComponentsInChildren<StairLamp>()) lamp.SetOn(lightOn);
             foreach (var button in _floorRoot.GetComponentsInChildren<LightButton>()) button.Bind(lightTimer);
             if (navMeshSurface != null) navMeshSurface.BuildNavMesh();
+            BuildGhosts(); // after the bake: the NavMesh is this floor only
 
             EventBus.Publish(new LayoutRebuilt
             {
@@ -198,7 +208,7 @@ namespace Vchod.World
 
             if (index == LayoutPlan.StartIndex)
             {
-                BuildStairwell(center, root);
+                BuildStairwell(center, root, Floor, _ghostAbove != null, _ghostBelow != null);
             }
             else
             {
@@ -362,31 +372,144 @@ namespace Vchod.World
 
         /// <summary>
         /// Two-flight panelák stairwell. Pieces are authored in the stairwell frame: origin on the
-        /// south wall's inner face, +Z north. Walls repeat one storey up and down, so looking up
-        /// or down the stairs never shows the void.
+        /// south wall's inner face, +Z north. The floors above and below are built too (ghosts),
+        /// so the stairwell is one continuous shaft and the floor swap on the landing shows
+        /// nothing new. Where no floor is built, the visual-only flights and repeated walls
+        /// stand in for it, so looking up or down never shows the void.
         /// </summary>
-        private void BuildStairwell(Vector3 center, Transform root)
+        private void BuildStairwell(Vector3 center, Transform root, int floor, bool builtAbove, bool builtBelow)
         {
             var origin = WallPoint(center, Direction.South);
             var frame = Inward(Direction.South);
+            var top = floor == config.floorCount - 1;
             Spawn(config.stairwellFloorPrefab, origin, frame, root);
-            Spawn(config.stairwellCeilingPrefab, origin, frame, root);
+            if (top) Spawn(config.stairwellCeilingPrefab, origin, frame, root); // otherwise open to the floor above
             Spawn(config.lampPrefab, center + ToVector(Direction.North) * 0.9f + Vector3.up * config.wallHeight, Quaternion.identity, root);
-            if (IsTopFloor) Spawn(config.stairwellTopRailPrefab, origin, frame, root);
-            else Spawn(config.stairwellPrefab, origin, frame, root);
-            if (Floor == 0)
+            if (top) Spawn(config.stairwellTopRailPrefab, origin, frame, root);
+            else RemoveParts(SpawnGet(config.stairwellPrefab, origin, frame, root), builtAbove, "Above");
+            if (floor == 0)
             {
                 Spawn(config.stairwellGroundPrefab, origin, frame, root);
                 Spawn(config.entrancePrefab, WallPoint(center, Direction.East) + ToVector(Direction.North) * 0.95f, Inward(Direction.East), root);
             }
-            else Spawn(config.stairsDownPrefab, origin, frame, root);
+            else RemoveParts(SpawnGet(config.stairsDownPrefab, origin, frame, root), builtBelow, "Below");
 
             var storey = Vector3.up * config.floorHeight;
             foreach (var d in DirectionUtil.All)
             {
-                Spawn(config.wallPrefab, WallPoint(center, d) + storey, Inward(d), root);
-                Spawn(config.wallPrefab, WallPoint(center, d) - storey, Inward(d), root);
+                if (!builtAbove) Spawn(config.wallPrefab, WallPoint(center, d) + storey, Inward(d), root);
+                if (!builtBelow) Spawn(config.wallPrefab, WallPoint(center, d) - storey, Inward(d), root);
             }
+        }
+
+        private static GameObject SpawnGet(GameObject prefab, Vector3 position, Quaternion rotation, Transform parent) =>
+            prefab != null ? Instantiate(prefab, position, rotation, parent) : null;
+
+        /// <summary>Drops the visual-only stand-ins (named by prefix) when the real floor is built there.</summary>
+        private static void RemoveParts(GameObject go, bool remove, string prefix)
+        {
+            if (go == null || !remove) return;
+            for (var i = go.transform.childCount - 1; i >= 0; i--)
+            {
+                var child = go.transform.GetChild(i);
+                if (child.name.StartsWith(prefix)) DestroyImmediate(child.gameObject);
+            }
+        }
+
+        // Ghost floors: the floors above and below, as they will be built when the player gets
+        // there (same seed and reshuffle), but only the look of the cells near the stairwell.
+        // Seen up and down the stairs, so the floor swap on the landing changes nothing on screen.
+        private const int GhostDepth = 2;
+        private LayoutPlan _ghostAbove;
+        private LayoutPlan _ghostBelow;
+        private Transform _ghostRoot;
+
+        private LayoutPlan PlanFor(int floor, int reshuffleIndex)
+        {
+            var seed = SeedService.DeriveSeed(SeedService.Seed, $"{LayoutStream}/f{floor}", reshuffleIndex);
+            return LayoutGenerator.Generate(seed, config.rules, floor == config.playerFloor);
+        }
+
+        private void BuildGhosts()
+        {
+            if (_ghostAbove == null && _ghostBelow == null) return;
+            // Built inactive: no Awake/OnEnable, so no hiding spot or noise source registers itself.
+            _ghostRoot = new GameObject("Ghosts").transform;
+            _ghostRoot.gameObject.SetActive(false);
+            _ghostRoot.SetParent(transform, false);
+            if (_ghostAbove != null) BuildGhost(_ghostAbove, Floor + 1, config.floorHeight);
+            if (_ghostBelow != null) BuildGhost(_ghostBelow, Floor - 1, -config.floorHeight);
+            StripToLook(_ghostRoot);
+            _ghostRoot.gameObject.SetActive(true);
+        }
+
+        private void BuildGhost(LayoutPlan plan, int floor, float height)
+        {
+            var neighbour = floor == _neighbourFloor ? NeighbourPlacement.DoorCell(plan, SeedService.Seed, floor, ReshuffleIndex) : -1;
+            var radio = floor == _radioFloor
+                ? NeighbourPlacement.OtherDoorCell(plan, SeedService.Seed, NeighbourPlacement.RadioStream, floor, ReshuffleIndex, neighbour) : -1;
+            var argument = floor == _argumentFloor
+                ? NeighbourPlacement.OtherDoorCell(plan, SeedService.Seed, NeighbourPlacement.ArgumentStream, floor, ReshuffleIndex, neighbour, radio) : -1;
+            var root = new GameObject($"Ghost{floor}").transform;
+            root.SetParent(_ghostRoot, false);
+            var up = Vector3.up * config.wallHeight;
+            for (var i = 0; i < plan.Count; i++)
+            {
+                var cell = plan.Cells[i];
+                if (cell.Depth > GhostDepth) continue;
+                var center = transform.position + new Vector3(cell.Pos.X * config.cellSize, height, cell.Pos.Z * config.cellSize);
+                if (i == LayoutPlan.StartIndex)
+                {
+                    // The ghost's own stairwell: the real floor is built on the near side.
+                    BuildStairwell(center, root, floor, builtAbove: height < 0f, builtBelow: height > 0f);
+                    foreach (var d in DirectionUtil.All)
+                        if (!cell.IsOpen(d)) Spawn(config.wallPrefab, WallPoint(center, d), Inward(d), root);
+                    continue;
+                }
+                Spawn(config.floorPrefab, center, Quaternion.identity, root);
+                Spawn(config.ceilingPrefab, center + up, Quaternion.identity, root);
+                Spawn(config.lampPrefab, center + up, Quaternion.identity, root);
+                foreach (var d in DirectionUtil.All)
+                    if (!cell.IsOpen(d)) Spawn(config.wallPrefab, WallPoint(center, d), Inward(d), root);
+                var feature = i == neighbour ? config.neighbourDoorPrefab
+                    : i == radio ? config.radioDoorPrefab
+                    : i == argument ? config.arguingDoorPrefab
+                    : cell.Feature switch
+                    {
+                        CellFeature.ApartmentDoor => config.apartmentDoorPrefab,
+                        CellFeature.PlayerDoor => config.playerDoorPrefab,
+                        CellFeature.Window => config.windowPrefab,
+                        CellFeature.Elevator => config.elevatorPrefab,
+                        _ => null,
+                    };
+                if (feature != null) Spawn(feature, WallPoint(center, cell.FeatureSide), Inward(cell.FeatureSide), root);
+                var hiding = cell.Hiding switch
+                {
+                    HidingKind.Wardrobe => config.wardrobePrefab,
+                    HidingKind.Table => config.tablePrefab,
+                    _ => null,
+                };
+                if (hiding != null) Spawn(hiding, WallPoint(center, cell.HidingSide), Inward(cell.HidingSide), root);
+                if (cell.HasFireDoor) Spawn(config.fireDoorPrefab, WallPoint(center, cell.FireDoorSide), Inward(cell.FireDoorSide), root);
+                if (cell.HasSwitch)
+                {
+                    var rot = Inward(cell.SwitchSide);
+                    Spawn(config.lightButtonPrefab, WallPoint(center, cell.SwitchSide) + rot * Vector3.right * config.switchOffset, rot, root);
+                }
+            }
+        }
+
+        /// <summary>Keeps meshes only: no scripts, colliders, sounds or lights (cheap, inert).</summary>
+        private static void StripToLook(Transform root)
+        {
+            foreach (var b in root.GetComponentsInChildren<MonoBehaviour>(true)) DestroyImmediate(b);
+            foreach (var c in root.GetComponentsInChildren<Component>(true))
+            {
+                if (c is Transform or MeshFilter or MeshRenderer) continue;
+                DestroyImmediate(c);
+            }
+            foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         private static void Spawn(GameObject prefab, Vector3 position, Quaternion rotation, Transform parent)

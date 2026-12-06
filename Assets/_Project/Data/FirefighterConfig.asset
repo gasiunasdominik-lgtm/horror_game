@@ -29,10 +29,29 @@ MonoBehaviour:
     investigateLookTime: 4
     catchRadius: 1.1
     searchRadius: 8
-    followDelay: 6
+    followDelay: 2.5
     introGrace: 90
     minArrivalDistance: 10
+    stairsArrivalDistance: 6
     arrivalRetry: 5
+    roamIntervalMin: 35
+    roamIntervalMax: 60
+    roamTowardPlayer: 0.6
+    lightHeardFloors: 1
+    lightResponseDelay: 12
+    lightComeChance: 0.6
+    lightFalseAlarmChance: 0.2
+    lightLateDelayMin: 20
+    lightLateDelayMax: 40
+    leaveAfterSearch: 0.7
+    patrolStayMin: 45
+    patrolStayMax: 80
+    idleChance: 0.4
+    knockShare: 0.5
+    knockDoorRange: 8
+    knockCooldown: 20
+    lookAroundTime: 2.5
+    knockTime: 3.5
     hidingCheckChance: 0.2
     checkDuration: 1.5
     checkNearNoise: 2.5
